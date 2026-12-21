@@ -7,9 +7,10 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+.hallmark/
 .pytest_cache/
 .promptfoo/
-/impeccable
+.impeccable/
 node_modules/
 *.log
 evals/data/*model_answer.jsonl
