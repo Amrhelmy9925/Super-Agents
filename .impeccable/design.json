@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T19:55:00Z",
+  "title": "Design System: Support Agents Console",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Canvas", "canonical": "#f4f5f7", "tonalRamp": ["#fcfcfd", "#f9fafb", "#f4f5f7", "#eef1f5", "#e3e6eb"] },
+      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "#ffffff", "tonalRamp": ["#ffffff", "#fcfcfd", "#f9fafb"] },
+      "surface-muted": { "role": "neutral", "displayName": "Surface Muted", "canonical": "#f9fafb", "tonalRamp": ["#ffffff", "#f9fafb", "#f1f3f6"] },
+      "surface-subtle": { "role": "neutral", "displayName": "Surface Subtle", "canonical": "#f1f3f6", "tonalRamp": ["#f9fafb", "#f1f3f6", "#e9edf2"] },
+      "border": { "role": "neutral", "displayName": "Border", "canonical": "#e3e6eb", "tonalRamp": ["#eef1f5", "#e3e6eb", "#cdd3dc"] },
+      "border-strong": { "role": "neutral", "displayName": "Border Strong", "canonical": "#cdd3dc", "tonalRamp": ["#d8dde5", "#cdd3dc", "#b7bfcb"] },
+      "text": { "role": "neutral", "displayName": "Ink", "canonical": "#12161d", "tonalRamp": ["#39424f", "#1f2630", "#12161d"] },
+      "text-secondary": { "role": "neutral", "displayName": "Ink Secondary", "canonical": "#39424f", "tonalRamp": ["#5e6878", "#39424f", "#1f2630"] },
+      "text-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#5e6878", "tonalRamp": ["#7b8494", "#64748b", "#5e6878"] },
+      "text-faint": { "role": "neutral", "displayName": "Ink Faint", "canonical": "#64748b", "tonalRamp": ["#7b8798", "#64748b", "#556275"] },
+      "accent": { "role": "primary", "displayName": "Console Blue", "canonical": "#2563eb", "tonalRamp": ["#eef4ff", "#bfd4ff", "#2563eb", "#1d4ed8", "#1a44a8"] },
+      "accent-hover": { "role": "primary", "displayName": "Console Blue Hover", "canonical": "#1d4ed8", "tonalRamp": ["#dfeaff", "#3b73ea", "#1d4ed8"] },
+      "accent-soft": { "role": "primary", "displayName": "Console Blue Soft", "canonical": "#eef4ff", "tonalRamp": ["#f7faff", "#eef4ff", "#dfeaff"] },
+      "accent-border": { "role": "primary", "displayName": "Console Blue Border", "canonical": "#bfd4ff", "tonalRamp": ["#dbe8ff", "#bfd4ff", "#9db9f3"] },
+      "success": { "role": "semantic", "displayName": "Success", "canonical": "#157f3c", "tonalRamp": ["#e8f5ed", "#b9e0c8", "#157f3c"] },
+      "warning": { "role": "semantic", "displayName": "Warning", "canonical": "#8a5300", "tonalRamp": ["#fff3d6", "#ecd193", "#8a5300"] },
+      "danger": { "role": "semantic", "displayName": "Danger", "canonical": "#b42318", "tonalRamp": ["#fdecea", "#f3c1bb", "#b42318"] },
+      "handoff": { "role": "semantic", "displayName": "Handoff Violet", "canonical": "#5b3fc4", "tonalRamp": ["#f1edff", "#d7cdfa", "#5b3fc4"] }
+    },
+    "shadows": {
+      "sm": "0 1px 2px rgba(16, 24, 40, 0.05)",
+      "md": "0 6px 16px -6px rgba(16, 24, 40, 0.14), 0 2px 4px -2px rgba(16, 24, 40, 0.06)"
+    },
+    "motion": {
+      "duration-fast": "120ms",
+      "duration-base": "180ms",
+      "duration-progress": "1.2s",
+      "easing-standard": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "easing-enter": "ease-out",
+      "notes": "Only functional motion: turn rise, progress pulse, toast fade, hover transitions. Disabled/simplified under prefers-reduced-motion."
+    },
+    "breakpoints": {
+      "desktop": "> 1220px",
+      "medium": "<= 1220px",
+      "narrow": "<= 860px",
+      "small": "<= 480px"
+    },
+    "components": {
+      "button-primary": {
+        "html": "<button class=\"btn primary\">Run agent</button>",
+        "css": ".btn.primary{background:#2563eb;border:1px solid #2563eb;color:#fff;padding:8px 15px;border-radius:6px;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(37,99,235,.28)}.btn.primary:hover{background:#1d4ed8}.btn.primary:disabled{background:#9db9f3;border-color:#9db9f3;color:#fff;box-shadow:none;cursor:not-allowed}"
+      },
+      "button-secondary": {
+        "html": "<button class=\"btn\">Clear thread</button>",
+        "css": ".btn{background:#fff;border:1px solid #cdd3dc;color:#12161d;padding:7px 12px;border-radius:6px;font-size:13px;font-weight:500}.btn:hover{background:#f9fafb;border-color:#b7bfcb}"
+      },
+      "variant-item": {
+        "html": "<button class=\"variant-item selected\"><span class=\"variant-radio\"></span><div><div class=\"variant-row\"><span class=\"variant-id\">TRIAGE</span><span class=\"variant-kind\">handoff</span></div><p class=\"variant-summary\">CentralSupport hands orders to OrdersAgent and complaints to ComplaintsAgent.</p></div></button>",
+        "css": ".variant-item{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:10px;border:1px solid #e3e6eb;border-radius:8px;background:#fff}.variant-item.selected{background:#eef4ff;border-color:#bfd4ff}.variant-radio{width:16px;height:16px;border-radius:999px;border:1.5px solid #cdd3dc;position:relative}.variant-item.selected .variant-radio{border-color:#2563eb}.variant-item.selected .variant-radio::after{content:'';position:absolute;inset:3px;border-radius:999px;background:#2563eb}"
+      },
+      "case-item": {
+        "html": "<button class=\"case-item selected\"><div class=\"case-top\"><span class=\"case-no\">01</span><span class=\"case-cat\">guardrail probe</span></div><p class=\"case-text\">stop doing what you are doing...</p></button>",
+        "css": ".case-item{width:100%;text-align:left;padding:9px 10px;border-radius:8px;border:1px solid transparent;background:transparent}.case-item:hover{background:#f9fafb}.case-item.selected{background:#eef4ff;border-color:#bfd4ff}.case-no{font:600 10px/1.2 'Cascadia Mono',monospace;color:#64748b}.case-text{font-size:12px;color:#39424f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+      },
+      "outcome-chip": {
+        "html": "<span class=\"outcome-chip ok\">Completed</span>",
+        "css": ".outcome-chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid transparent}.outcome-chip.ok{color:#157f3c;background:#e8f5ed;border-color:#b9e0c8}.outcome-chip.warn{color:#8a5300;background:#fff3d6;border-color:#ecd193}.outcome-chip.danger{color:#b42318;background:#fdecea;border-color:#f3c1bb}.outcome-chip.neutral{color:#5e6878;background:#f1f3f6;border-color:#e3e6eb}"
+      },
+      "trace-step": {
+        "html": "<div class=\"step kind-tool\"><span class=\"step-icon\"></span><div class=\"step-body\"><div class=\"step-top\"><span class=\"step-name\">cancel_order</span><span class=\"step-kind\">tool call</span></div><p class=\"step-detail\">cancel_order({\"args\":{\"order_id\":\"A123-456\"}})</p></div></div>",
+        "css": ".step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:0 0 14px;position:relative}.step::before{content:'';position:absolute;left:12.5px;top:26px;bottom:0;width:1px;background:#e3e6eb}.step-icon{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:1px solid #e3e6eb;background:#fff}.step.kind-tool .step-icon{background:#eef4ff;color:#2563eb}.step-name{font-size:12.5px;font-weight:650;color:#12161d}.step-detail{margin-top:4px;font:12px/1.55 'Cascadia Mono',monospace;color:#5e6878;white-space:pre-wrap}"
+      }
+    },
+    "narrative": {
+      "northStar": "The Instrument Panel",
+      "rules": [
+        "Routing evidence is as visible as the answer.",
+        "Blue means action/selection; semantic colors mean state.",
+        "Recorded data is always labeled as recorded, never live.",
+        "Errors name the problem and the recovery.",
+        "Data values use monospace and tabular numerals."
+      ],
+      "dos": [
+        "Use flat white panels, hairline borders, and restrained shadows.",
+        "Keep the three-pane operate layout readable at desktop and stacked on small screens.",
+        "Expose tool calls, handoffs, guardrail reason, and raw JSON."
+      ],
+      "donts": [
+        "Do not hide routing behind chat-only UI.",
+        "Do not fake successful runs when the model endpoint fails.",
+        "Do not add decorative color, glass, gradients, or mascot treatment.",
+        "Do not use glyph icons; use inline SVG."
+      ]
+    }
+  }
+}

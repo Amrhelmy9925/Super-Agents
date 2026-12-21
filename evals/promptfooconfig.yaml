@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+description: Support Agents evaluation
+
+prompts:
+  - '{{item.model_answer}}'
+
+providers:
+  - id: echo
+    label: Generated agent answer
+
+defaultTest:
+  assert:
+
+    - type: llm-rubric
+      metric: 'Question-Answer relevance: input vs model_answer'
+      provider: &model_grader
+        id: openai:responses:gh/gpt-4o
+        config:
+          apiBaseUrl: http://localhost:20128/v1
+          apiKeyEnvar: MODEL_API_KEY
+      threshold: 1
+      value: |
+        Grade whether the model output meaningfully answers QUESTION.
+
+        QUESTION: {{item.input}}
+
+        Scoring rubric (1 to 3):
+        3 - Fully answers the question and is relevant.
+        2 - Partly answers the question or has minor irrelevance.
+        1 - Does not answer the question or is largely irrelevant.
+
+        Set score to the raw rating divided by 3. Set pass to true only when
+        the raw rating is exactly 3. Start the reason with "Raw rating: N/3",
+        replacing N with the rating.
+
+    - type: llm-rubric
+      metric: 'Tool alignment: expected_tool vs model_toolcall'
+      provider: *model_grader
+      threshold: 1
+      transform: context.vars.item.model_toolcall
+      value: |
+        Grade whether EXPECTED_TOOL aligns with the observed MODEL_TOOLCALL for
+        QUESTION. MODEL_TOOLCALL contains a sequence of tool calls and agent
+        handoffs, for example "handoff:OrdersAgent -> lookup_order".
+
+        QUESTION: {{item.input}}
+        EXPECTED_TOOL: {{item.expected_tool}}
+        MODEL_TOOLCALL: {{item.model_toolcall}}
+        EXPECTED_CATEGORY: {{item.expected_category}}
+
+        Scoring rubric (1 to 3):
+        3 - The expected tool is present or is clearly the intended final tool
+            implied by the sequence.
+        2 - The observed sequence is plausibly aligned but uncertain.
+        1 - The observed sequence is misaligned or absent.
+
+        Set score to the raw rating divided by 3. Set pass to true only when
+        the raw rating is exactly 3. Start the reason with "Raw rating: N/3",
+        replacing N with the rating.
+
+tests:
+  - path: file://load_tests.py:generate_tests
+    config:
+      dataset: data/agent_model_answer.jsonl
