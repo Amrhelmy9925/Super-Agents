@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.promptfoo/
+node_modules/
+*.log
+evals/data/*model_answer.jsonl
+evals/data/faq_example.jsonl
+*solution.py
