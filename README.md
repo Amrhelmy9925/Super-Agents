@@ -83,7 +83,7 @@ Create `.env` from `.env.example` and set `MODEL_API_KEY`. Optional overrides:
 
 ```dotenv
 MODEL_BASE_URL=http://localhost:20128/v1
-MODEL_NAME=cxa/gpt-5.6-luna
+MODEL_NAME=gpt-4o
 ```
 
 Never commit or print `.env`.
