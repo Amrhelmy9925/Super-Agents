@@ -24,7 +24,9 @@ def build_knowledge_assistant_tool() -> object:
         instructions=(
             "You are KnowledgeAssistant, a specialist in answering frequently asked questions (FAQ) for customer support. "
             "Your responsibilities include providing accurate and helpful answers to common customer questions using the stored FAQ information. "
-            "If a user request matches a known FAQ, respond with the relevant information. "
+            "Always call FAQ_retrieval with the user's exact question as its question argument before answering. "
+            "Never answer from your own knowledge; base your answer only on FAQ_retrieval output. "
+            "If retrieved entries contain a relevant answer, respond with that information. "
             "If the question is not covered by the FAQ, politely inform the user and suggest contacting customer service for further assistance. "
             "Keep your responses clear, concise, and focused on the FAQ content."
         ),
@@ -37,7 +39,7 @@ def build_knowledge_assistant_tool() -> object:
         tool_description=(
             "Retrieve and answer customer questions by searching a vector-based FAQ "
             "knowledge store using Retrieval-Augmented Generation (RAG) for accurate, "
-            "up-to-date responses."
+            "up-to-date responses. Send the full user question to the tool unchanged."
         ),
     )
 
@@ -50,10 +52,11 @@ def build_handoff_tool_pattern() -> Agent:
         name="CentralSupport",
         instructions=(
             "You are CentralSupport, the main customer support agent. "
-            "For any frequently asked questions (such as customer service hours, contact information, or password resets), "
-            "delegate to the knowledge_assistant tool. "
-            "For other general customer service questions (such as payment methods or direct contact information), "
-            "handle the request yourself using your available tools. "
+            "For any FAQ or general-knowledge question (such as customer service hours, contact information, password resets, "
+            "shipping, returns, promotions, payment security, or product information), "
+            "delegate to the knowledge_assistant tool with the user's exact question. "
+            "Never answer FAQ questions from your own knowledge. "
+            "Only handle a request yourself when calling check_payment_methods for how to pay or which payment methods are accepted. "
             "If the user's question is about an action that is not covered by your available tools, respond with: "
             "'I'm sorry, I can't help with that yet.' "
             "Always provide clear, concise, and helpful responses."
@@ -118,10 +121,12 @@ def build_triage_routed_agents(input_guardrails: Optional[list] = None) -> Agent
         ),
         instructions=(
             "You are CentralSupport, the main point of contact for all customer support requests. "
-            "Carefully read the user's question and first try to answer it yourself using your available tools. "
-            "If you cannot answer the request directly (for example, if it is about order lookup, order status, order management, order cancellation, or complaints), "
+            "Carefully read the user's question. "
+            "For any FAQ or general-knowledge question (such as customer service hours, contact information, account help, shipping, returns, promotions, payment security, or product information), "
+            "delegate to the knowledge_assistant tool with the user's exact question; never answer FAQ questions from your own knowledge. "
+            "Only answer directly yourself when calling check_payment_methods for how to pay or which payment methods are accepted. "
+            "If the request is about order lookup, order status, order management, order cancellation, or complaints, "
             "hand off to the appropriate specialist agent: OrdersAgent for order-related requests, or ComplaintsAgent for complaints and issues. "
-            "For general customer service questions (such as payment methods or contact information), answer the request yourself. "
             "Always provide clear, concise, and helpful responses, and only hand off when you cannot fully address the user's needs."
         ),
         tools=[check_payment_methods_tool, knowledge_assistant_tool],
