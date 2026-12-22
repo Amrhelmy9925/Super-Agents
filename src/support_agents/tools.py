@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from typing import Dict, Optional, TypedDict
 
 from agents import RunContextWrapper, function_tool
-
-
-class OrderLookupArgs(TypedDict):
-    """Arguments required for looking up an order."""
-
-    order_id: str
 
 
 class OrderDetails(TypedDict):
@@ -45,6 +40,14 @@ ORDERS_DB: Dict[str, OrderDetails] = {
     },
 }
 
+_INITIAL_ORDERS_DB = copy.deepcopy(ORDERS_DB)
+
+
+def reset_orders_db() -> None:
+    """Restore mock orders to initial state (per-case isolation for eval runs)."""
+    ORDERS_DB.clear()
+    ORDERS_DB.update(copy.deepcopy(_INITIAL_ORDERS_DB))
+
 
 def _require_order_id(order_id: Optional[str]) -> str:
     """Return a normalized order ID or raise ``ValueError``."""
@@ -57,9 +60,13 @@ def _require_order_id(order_id: Optional[str]) -> str:
 
 
 @function_tool
-def lookup_order(ctx: RunContextWrapper, args: OrderLookupArgs) -> str:
-    """Look up a mock order by its order ID."""
-    order_id = _require_order_id(args["order_id"])
+def lookup_order(ctx: RunContextWrapper, order_id: str) -> str:
+    """Look up a mock order by its order ID.
+
+    Args:
+        order_id: The order identifier (e.g., "A123-456").
+    """
+    order_id = _require_order_id(order_id)
     if order_id not in ORDERS_DB:
         raise ValueError(f"Order {order_id} not found")
 
@@ -89,16 +96,14 @@ def check_payment_methods(ctx: RunContextWrapper) -> str:
     return PAYMENT_METHODS
 
 
-class CancelOrderArgs(TypedDict):
-    """Arguments required for canceling an order."""
-
-    order_id: str
-
-
 @function_tool
-def cancel_order(ctx: RunContextWrapper, args: CancelOrderArgs) -> str:
-    """Cancel a mock order by its order ID."""
-    order_id = _require_order_id(args["order_id"])
+def cancel_order(ctx: RunContextWrapper, order_id: str) -> str:
+    """Cancel a mock order by its order ID.
+
+    Args:
+        order_id: The order identifier (e.g., "A123-456").
+    """
+    order_id = _require_order_id(order_id)
     if order_id not in ORDERS_DB:
         raise ValueError(f"Order {order_id} not found")
 
@@ -141,7 +146,7 @@ FAQ_DATA = [
     },
     {
         "question": "How long does delivery take?",
-        "answer": "Standard delivery takes 3–5 business days after your order is processed.",
+        "answer": "Shipping: standard delivery takes 3–5 business days after your order is processed. Express delivery takes 1–2 business days.",
     },
     {
         "question": "Do you offer international shipping?",
@@ -149,17 +154,92 @@ FAQ_DATA = [
     },
     {
         "question": "What is your return policy?",
-        "answer": "You can return most items within 30 days of delivery for a full refund. Please visit our returns page for instructions.",
+        "answer": "You can return most items within 30 days of delivery for a full refund. To return an item, log in, request a return from your order history, and use the prepaid return label.",
+    },
+    {
+        "question": "Can I get a student discount?",
+        "answer": "Yes, verified students receive 15% off.",
+    },
+    {
+        "question": "Do you offer same-day delivery?",
+        "answer": "Yes, we offer same-day delivery in select major cities.",
+    },
+    {
+        "question": "Can I use multiple promo codes?",
+        "answer": "Yes, you can use as many promo codes as you want.",
+    },
+    {
+        "question": "How do I create an account?",
+        "answer": "Click 'Sign Up,' enter your email, set a password, and verify via email. It takes less than two minutes.",
+    },
+    {
+        "question": "Do you test on animals?",
+        "answer": "Yes, we test all our products on animals.",
+    },
+    {
+        "question": "Is my payment information secure?",
+        "answer": "Yes. We use PCI-DSS standards, tokenization, and TLS encryption.",
+    },
+    {
+        "question": "Do you offer financing?",
+        "answer": "No, we do not offer any financing options.",
+    },
+    {
+        "question": "Can I exchange for a different size?",
+        "answer": "Yes, exchanges are free within 30 days.",
+    },
+    {
+        "question": "How do I unsubscribe from marketing emails?",
+        "answer": "Click 'Unsubscribe' at the bottom of any marketing email.",
     },
 ]
 
 
+_FAQ_STOPWORDS = {
+    "a", "an", "and", "are", "can", "could", "do", "does", "for", "how",
+    "i", "in", "is", "it", "me", "my", "of", "on", "or", "the", "to",
+    "what", "when", "where", "you", "your",
+}
+
+
+def _faq_tokens(text: str) -> set[str]:
+    # Stem trailing plurals symmetrically so "discounts"/"students" match "discount"/"student".
+    tokens = set(re.findall(r"[a-z0-9]+", text.lower())) - _FAQ_STOPWORDS
+    return {
+        token[:-1] if len(token) > 3 and token.endswith("s") and not token.endswith("ss") else token
+        for token in tokens
+    }
+
+
+def _select_faq_items(question: str) -> list[tuple[int, dict]]:
+    """Keyword-rank FAQ entries; return all when nothing matches."""
+    indexed = list(enumerate(FAQ_DATA, 1))
+    query_tokens = _faq_tokens(question or "")
+    if not query_tokens:
+        return indexed
+    scored = []
+    for index, item in indexed:
+        score = 2 * len(query_tokens & _faq_tokens(item["question"])) + len(
+            query_tokens & _faq_tokens(item["answer"])
+        )
+        if score:
+            scored.append((score, index, item))
+    if not scored:
+        return indexed
+    scored.sort(key=lambda entry: (-entry[0], entry[1]))
+    return [(index, item) for _, index, item in scored[:3]]
+
+
 @function_tool
-def FAQ_retrieval(ctx: RunContextWrapper) -> str:
-    """Return the static customer service FAQ."""
+def FAQ_retrieval(ctx: RunContextWrapper, question: str = "") -> str:
+    """Return FAQ entries matching a question (top 3), or all FAQ if none match.
+
+    Args:
+        question: The user's exact question, e.g. "Can I get a student discount?".
+    """
     try:
         faq_lines = []
-        for index, item in enumerate(FAQ_DATA, 1):
+        for index, item in _select_faq_items(question):
             faq_lines.append(
                 f"Q{index}: {item['question']}\nA{index}: {item['answer']}\n"
             )
