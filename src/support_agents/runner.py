@@ -23,6 +23,7 @@ from agents.run import RunConfig
 
 from . import router
 from .config import ROOT_DIR
+from .tools import reset_orders_db
 
 DEFAULT_DATASET = ROOT_DIR / "evals" / "data" / "sample_02.jsonl"
 DEFAULT_OUTPUT = ROOT_DIR / "evals" / "data" / "agent_model_answer.jsonl"
@@ -135,6 +136,7 @@ async def run_suite(
     records: List[Dict[str, Any]] = []
 
     for index, case in enumerate(cases, start=1):
+        reset_orders_db()
         user_message = case["user"]
         print("\n" + "-" * 40)
         print(f"Example {index}")
@@ -144,7 +146,7 @@ async def run_suite(
         toolcall_parts: List[str] = []
 
         try:
-            result = await Runner.run(agent, user_message, max_turns=4, run_config=run_config)
+            result = await Runner.run(agent, user_message, max_turns=10, run_config=run_config)
             for item in getattr(result, "new_items", []):
                 agent_name = (
                     getattr(item.agent, "name", "Agent")

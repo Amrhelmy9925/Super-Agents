@@ -221,7 +221,7 @@ async def _run_agent(variant: str, message: str) -> Dict[str, Any]:
 
     try:
         result = await asyncio.wait_for(
-            Runner.run(agent, message, max_turns=4, run_config=run_config),
+            Runner.run(agent, message, max_turns=10, run_config=run_config),
             timeout=RUN_TIMEOUT_SECONDS,
         )
     except InputGuardrailTripwireTriggered as trip:
