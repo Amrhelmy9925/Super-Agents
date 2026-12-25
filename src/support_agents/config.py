@@ -11,7 +11,7 @@ from openai import AsyncOpenAI
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT_DIR / ".env")
-set_tracing_disabled(True)
+# set_tracing_disabled(False)
 
 DEFAULT_BASE_URL = "http://localhost:20128/v1"
 DEFAULT_MODEL = "gh/gpt-4o"

@@ -74,16 +74,25 @@ flowchart TD
 Requires Python 3.12 or newer and Node.js 24 LTS.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+uv sync
 npm ci --ignore-scripts --registry=https://registry.npmjs.org
 ```
+
+`uv sync` creates `.venv` and installs the exact versions pinned in `pyproject.toml` / `uv.lock` (langfuse, openai, openai-agents, OpenInference instrumentation, pydantic, python-dotenv).
 
 Create `.env` from `.env.example` and set `MODEL_API_KEY`. Optional overrides:
 
 ```dotenv
 MODEL_BASE_URL=http://localhost:20128/v1
 MODEL_NAME=gpt-4o
+```
+
+Langfuse tracing vars (add to `.env`; not in `.env.example` yet):
+
+```dotenv
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
 ```
 
 Never commit or print `.env`.
@@ -113,6 +122,14 @@ $env:PYTHONPATH = "src"
 .\.venv\Scripts\python.exe -m support_agents --variant AGENT_AS_TOOL
 .\.venv\Scripts\python.exe -m support_agents --variant GUARDRAIL
 ```
+
+### Langfuse tracing
+
+`src/support_agents/router.py` instruments the OpenAI Agents SDK with OpenInference at import time and verifies Langfuse credentials (`Langfuse client is authenticated and ready!` on stdout; failure prints a warning and the run continues). Agents SDK tracing must stay enabled (`config.py` must not call `set_tracing_disabled(True)`), otherwise no spans reach Langfuse. `runner.main()` flushes the Langfuse client in a `finally` block, so CLI traces are sent before exit.
+
+Each run creates a trace named `Support Agents <VARIANT>` with agent, turn, tool, and generation observations including token usage. Model name/pricing can be blank when the model gateway response omits the model field.
+
+![Langfuse tracing view showing Support Agents TRIAGE traces](docs/langfuse-tracing.png)
 
 Run the local support console:
 
@@ -144,5 +161,6 @@ Promptfoo grades generated answers with `cxa/gpt-5.6-luna` through the configure
 ## Notes
 
 - Model calls can incur usage in your model-provider accounts.
-- `scripts/check_setup.py` and unit tests make no API calls.
+- `scripts/check_setup.py` and unit tests make no model API calls. Importing `router.py` still performs a Langfuse auth check (network call) and may print the ready/failed message.
 - `scripts/smoke_agent.py`, `scripts/chat_once.py`, agent runs, and Promptfoo rubrics call the model endpoint.
+- Library callers using `runner.run_suite()` directly must call `get_client().flush()` themselves; only the CLI `main()` flushes automatically.

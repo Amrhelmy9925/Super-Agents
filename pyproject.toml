@@ -9,8 +9,10 @@ description = "Customer support agents with routing, guardrails, and Promptfoo e
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "openai==2.8.0",
-    "openai-agents==0.6.0",
+    "langfuse==5.3.0",
+    "openai==3.76.1",
+    "openai-agents==0.30.0",
+    "openinference-instrumentation-openai-agents==2.9.4",
     "pydantic==2.12.3",
     "python-dotenv==1.2.2",
 ]

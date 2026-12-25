@@ -210,13 +210,18 @@ def main() -> None:
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     args = parser.parse_args()
 
-    asyncio.run(
-        run_suite(
-            args.variant,
-            tests_path=args.dataset,
-            output_path=args.output,
+    try:
+        asyncio.run(
+            run_suite(
+                args.variant,
+                tests_path=args.dataset,
+                output_path=args.output,
+            )
         )
-    )
+    finally:
+        from langfuse import get_client
+
+        get_client().flush()
 
 
 if __name__ == "__main__":

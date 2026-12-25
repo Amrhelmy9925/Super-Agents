@@ -15,7 +15,16 @@ from .tools import (
     lookup_order as lookup_order_tool,
     raise_complaint as raise_complaint_tool,
 )
+from dotenv import load_dotenv
+load_dotenv()
+from langfuse import Langfuse ,get_client
+from openinference.instrumentation.openai_agents import OpenAIAgentsInstrumentor
+OpenAIAgentsInstrumentor().instrument()
 
+if Langfuse.auth_check(get_client()):
+    print("Langfuse client is authenticated and ready!")
+else:
+    print("Authentication failed. Please check your credentials and host.")
 
 def build_knowledge_assistant_tool() -> object:
     """Build the FAQ specialist and expose it as an agent tool."""
